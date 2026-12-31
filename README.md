@@ -1,23 +1,50 @@
-# DSH ugrep（Linux / Windows 实验支持）
+# DSH ugrep
 
-## Windows
+让 DeepSeek Harness（DSH）里的 Bash 命令用 [ugrep](https://github.com/Genivia/ugrep) 执行 `grep`。AI 仍然可以写 `grep -rn TODO .`，无需修改提示词、系统里的 grep 或全局 PATH。
 
-安装 Windows 版 `ugrep.exe` 到 DSH 宿主 PATH 中的可信目录，再重启 DSH 并新建会话。只修改新启动的目标 Bash 进程，不改宿主环境或命令文本。已运行的持久 Bash 不会自动更新。
+插件只在目标 Bash 进程的 PATH 前面加一个目录。Bash 在这里找到名为 `grep` 的代理，由它启动 ugrep 的 grep 兼容模式。管道和继承该 PATH 的子进程也会使用代理。
 
-- Git Bash：支持 DSH 通过 `bash -c` 启动并携带 `DSH_SHELL=1` 的请求。
-- `@linxin666/dsh-win-bash`：按 0.4.45 的 MinGit 启动参数及私有临时目录标记匹配 `win_bash`。通过包装 `subprocess.spawn` 前置 `win-bin`，不替换其验证过的 Bash 程序。上游启动约定变更或外层沙箱改写 argv 时可能不匹配。
-- `fl_bash` 使用内置 grep，当前不自动替换。PowerShell、CMD、WSL 和独立终端也不是适配目标。
+## 平台支持
 
-Windows 实机尚待验证。用 `node test-windows.mjs "C:\Program Files\Git\bin\bash.exe"` 检查 Git Bash，也可以传入 MinGit 的 bash.exe。在 DSH 目标工具中确认 `command -v grep` 指向 win-bin，`grep --version` 显示 `(grep compat)`。若不符，勿假定 `-Z` 兼容。
+| 环境 | 状态 |
+| --- | --- |
+| Linux · DSH Bash | 已验证，使用 ugrep 7.8.5 |
+| Windows · Git Bash、`@linxin666/dsh-win-bash` 的 `win_bash` | 实验性，尚未在 Windows 实机验证 |
+| `fl_bash`、PowerShell、CMD、WSL | 不支持 |
+| macOS | 未验证 |
 
-## Linux
+## 安装
 
-在 DSH 的「插件 → 添加插件」中选择本目录。仅安装可信副本，勿让其他用户或不可信项目修改代理目录。需要可执行的 `/usr/bin/ugrep` 和 `bin/grep`。复制后若权限丢失，在插件目录运行 `chmod +x bin/grep`。
+1. 先安装 ugrep。**Linux** 需要 `/bin/bash` 和可执行的 `/usr/bin/ugrep`，可用 `/usr/bin/ugrep --version` 检查。**Windows** 需要将 `ugrep.exe` 所在的可信目录加入 DSH 能继承的 PATH，用 `where.exe ugrep.exe` 检查后重启 DSH。
+2. 将插件克隆到只有可信用户能修改的目录。这个目录中的代理会执行搜索命令，请不要放在不可信项目中。
 
-在新会话中通过 Bash 工具运行 `command -v grep; grep --version`，预期路径位于本插件 bin 目录且版本为 ugrep。禁用插件后，新请求恢复原搜索路径，已启动的进程保留原环境。
+   ```sh
+   git clone https://github.com/pasze888/dsh-ugrep.git
+   ```
 
-插件临时包装当前 Bash 服务的 resolve 方法，对携带 DSH_SHELL=1 的请求前置 PATH，不改命令、全局环境或沙箱策略。这不是稳定的环境扩展 API，升级 DSH 后请重新测试。缺少可执行的 /usr/bin/ugrep 时不注入。子进程和构建脚本也会继承 PATH，绝对路径、重置 PATH 或已有的同名函数可绕过代理。内置 grep 工具不在处理范围内。
+3. 在 DSH 的「插件 → 添加插件」中选择克隆得到的 `dsh-ugrep` 目录，启用插件并新建会话。无需运行 `npm install`。
 
-代理通过 `/bin/bash` 的 `exec -a grep` 启用 ugrep 原生 grep 兼容模式。已在 ugrep 7.8.5 验证默认基本正则、递归搜索隐藏文件和目录（包括 `.git`）以及 `-Z` 使用 NUL 分隔文件名。输出格式、顺序和部分正则行为仍可能与 GNU grep 不同。需要原版时用 /usr/bin/grep。只在已验证 PATH 能传递且沙箱能读取并执行代理的环境启用。
+## 验证
 
-开发测试：`node test.mjs <DSH 安装目录的绝对路径>`。测试加载实际 Cordis 和本地执行器，解析请求后由 Node 启动 Bash，不经过 DSH 沙箱。
+请让 AI **通过 DSH 的 Bash 或 `win_bash` 工具**运行以下命令，而不是在系统终端里运行：
+
+```bash
+command -v grep
+grep --version
+```
+
+第一行应指向插件的 `bin/grep`（Linux）或 `win-bin/grep`（Windows），版本信息应包含 `ugrep` 和 `(grep compat)`。如果没有兼容模式标记，不要假定 `-Z` 会输出 NUL。
+
+如果仍然调用系统 grep，请检查 DSH 是否能找到 ugrep、沙箱是否允许读取和执行代理，以及是否已新建会话。Linux 上若复制时丢失执行权限，在插件目录运行 `chmod +x bin/grep`。
+
+## 使用边界
+
+- 插件不改变 DSH 内置的 `grep` 工具。绝对路径、重置 PATH 的脚本或同名 Shell 函数可能绕过代理。Linux 上需要 GNU grep 时可显式调用 `/usr/bin/grep`。
+- 子进程和构建脚本也可能用到 ugrep。Linux 上已验证递归搜索会进入隐藏目录（包括 `.git`），`-Z` 使用 NUL 分隔文件名。输出顺序、路径格式、二进制文件提示和部分正则匹配仍可能与 GNU grep 不同。
+- 启动目标 Bash 时未检测到 ugrep，插件会保留原有 PATH。DSH 或第三方 Bash 插件升级后，请重新验证。
+
+## 停用或卸载
+
+在 DSH 插件管理中禁用或卸载插件。已启动的进程会保留旧环境，尤其是持久化的 `win_bash`；请新建会话后再验证。
+
+[开发与贡献](CONTRIBUTING.md) · [变更日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
