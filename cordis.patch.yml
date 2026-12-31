@@ -1,0 +1,4 @@
+- insert:
+    - id: local-ugrep
+      name: '@local/dsh-ugrep'
+      config: {}

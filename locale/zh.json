@@ -1,0 +1,1 @@
+{"meta":{"title":"用 ugrep 执行 grep","description":"为 DSH Bash 请求前置 PATH，使用 /usr/bin/ugrep -G。子进程也会继承，绝对路径不变。"}}
