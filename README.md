@@ -15,7 +15,7 @@
 
 ## 安装
 
-1. 先安装 ugrep。**Linux** 需要 `/bin/bash` 和可执行的 `/usr/bin/ugrep`，可用 `/usr/bin/ugrep --version` 检查。**Windows** 需要将 `ugrep.exe` 所在的可信目录加入 DSH 能继承的 PATH，用 `where.exe ugrep.exe` 检查后重启 DSH。
+1. 请按 [ugrep 官网](https://ugrep.com/) 的说明安装 ugrep。**Linux** 需要 `/bin/bash` 和可执行的 `/usr/bin/ugrep`，可用 `/usr/bin/ugrep --version` 检查。**Windows** 需要将 `ugrep.exe` 所在的可信目录加入 DSH 能继承的 PATH，用 `where.exe ugrep.exe` 检查后重启 DSH。
 2. 将插件克隆到只有可信用户能修改的目录。这个目录中的代理会执行搜索命令，请不要放在不可信项目中。
 
    ```sh
@@ -26,7 +26,7 @@
 
 ## 验证
 
-请让 AI **通过 DSH 的 Bash 或 `win_bash` 工具**运行以下命令，而不是在系统终端里运行：
+请让 AI **通过 DSH 的 Bash 或 `win_bash` 工具**运行以下命令：
 
 ```bash
 command -v grep
