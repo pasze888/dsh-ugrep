@@ -1,1 +1,1 @@
-{"meta":{"title":"Run grep with ugrep","description":"Prepend a grep shim to PATH for DSH Bash requests and their children. Uses /usr/bin/ugrep -G; absolute paths are unaffected."}}
+{"meta":{"title":"Run grep with ugrep","description":"Prepend a grep shim to PATH for DSH Bash requests and their children. Uses ugrep in grep compatibility mode; absolute paths are unaffected."}}

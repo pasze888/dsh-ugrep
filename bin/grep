@@ -1,2 +1,2 @@
-#!/bin/sh
-exec /usr/bin/ugrep -G "$@"
+#!/bin/bash
+exec -a grep /usr/bin/ugrep "$@"
