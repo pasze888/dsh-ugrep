@@ -1,1 +1,1 @@
-{"meta":{"title":"Run grep with ugrep","description":"Prepend a grep shim to PATH for DSH Bash requests and their children. Uses ugrep in grep compatibility mode; absolute paths are unaffected."}}
+{"meta":{"title":"Run grep with ugrep","description":"Use ugrep compatibility mode on Linux Bash and experimentally on Windows Git Bash and win_bash. No fl_bash interception."}}

@@ -1,0 +1,2 @@
+bin/grep text eol=lf
+win-bin/grep text eol=lf

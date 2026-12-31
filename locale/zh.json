@@ -1,1 +1,1 @@
-{"meta":{"title":"用 ugrep 执行 grep","description":"为 DSH Bash 请求前置 PATH，使用 ugrep 原生 grep 兼容模式。子进程也会继承，绝对路径不变。"}}
+{"meta":{"title":"用 ugrep 执行 grep","description":"为 Linux Bash 和实验性 Windows Git Bash、win_bash 请求前置 grep 代理，使用 ugrep 兼容模式。暂不支持 fl_bash。"}}

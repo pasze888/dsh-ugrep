@@ -1,4 +1,16 @@
-# DSH ugrep（Linux）
+# DSH ugrep（Linux / Windows 实验支持）
+
+## Windows
+
+安装 Windows 版 `ugrep.exe` 到 DSH 宿主 PATH 中的可信目录，再重启 DSH 并新建会话。只修改新启动的目标 Bash 进程，不改宿主环境或命令文本。已运行的持久 Bash 不会自动更新。
+
+- Git Bash：支持 DSH 通过 `bash -c` 启动并携带 `DSH_SHELL=1` 的请求。
+- `@linxin666/dsh-win-bash`：按 0.4.45 的 MinGit 启动参数及私有临时目录标记匹配 `win_bash`。通过包装 `subprocess.spawn` 前置 `win-bin`，不替换其验证过的 Bash 程序。上游启动约定变更或外层沙箱改写 argv 时可能不匹配。
+- `fl_bash` 使用内置 grep，当前不自动替换。PowerShell、CMD、WSL 和独立终端也不是适配目标。
+
+Windows 实机尚待验证。用 `node test-windows.mjs "C:\Program Files\Git\bin\bash.exe"` 检查 Git Bash，也可以传入 MinGit 的 bash.exe。在 DSH 目标工具中确认 `command -v grep` 指向 win-bin，`grep --version` 显示 `(grep compat)`。若不符，勿假定 `-Z` 兼容。
+
+## Linux
 
 在 DSH 的「插件 → 添加插件」中选择本目录。仅安装可信副本，勿让其他用户或不可信项目修改代理目录。需要可执行的 `/usr/bin/ugrep` 和 `bin/grep`。复制后若权限丢失，在插件目录运行 `chmod +x bin/grep`。
 
